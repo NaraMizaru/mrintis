@@ -27,7 +27,9 @@
     'marketplace.toko',
     'keranjang.index',
     'favorit.index',
-    'profile'
+    'profile',
+    'checkout*',
+    'pesanan*'
 ))
     @include('layouts.partials.header')
 @endunless
