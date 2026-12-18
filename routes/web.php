@@ -16,6 +16,8 @@ use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\FavoritController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\PesananController;
+use App\Http\Controllers\ForgotPasswordController;
+use App\Http\Controllers\ResetPasswordController;
 
 /*
 |--------------------------------------------------------------------------
@@ -36,6 +38,8 @@ Route::get('/marketplace/produk/{produk}', [MarketplaceController::class, 'show'
     Route::get('/marketplace/toko/{toko:tautan_toko}', [MarketplaceController::class, 'toko'])
     ->name('marketplace.toko');
 
+    
+
 // Halaman tamu: hanya untuk pengguna yang belum login.
 Route::middleware('guest')->group(function (): void {
     Route::get('/masuk', [AuthController::class, 'showLogin'])->name('login');
@@ -43,6 +47,18 @@ Route::middleware('guest')->group(function (): void {
 
     Route::get('/daftar', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/daftar', [AuthController::class, 'register'])->name('register.store');
+
+    Route::get('/forgot-password', [ForgotPasswordController::class, 'create'])
+    ->name('password.request');
+
+Route::post('/forgot-password', [ForgotPasswordController::class, 'store'])
+    ->name('password.email');
+
+Route::get('/reset-password/{token}', [ResetPasswordController::class, 'create'])
+    ->name('password.reset');
+
+Route::post('/reset-password', [ResetPasswordController::class, 'store'])
+    ->name('password.update');
 });
 
 // Halaman pengguna login: dashboard, Cek Ide Usaha, dan profil.
