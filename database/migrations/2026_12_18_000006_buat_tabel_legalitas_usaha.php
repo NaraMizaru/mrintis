@@ -15,7 +15,7 @@ return new class extends Migration
                 ->cascadeOnDelete();
 
             $table->string('nama_usaha', 150);
-            $table->enum('jenis', ['nib', 'hki_merek', 'lainnya']);
+            $table->enum('jenis', ['nib', 'hki_merek', 'halal', 'lainnya']);
             $table->enum('status', [
                 'belum_diajukan',
                 'disiapkan',

@@ -7,10 +7,12 @@ return new class extends Migration
 {
     public function up(): void
     {
-        DB::statement("
-            ALTER TABLE legalitas_usaha
-            MODIFY jenis ENUM('nib', 'hki_merek', 'halal', 'lainnya') NOT NULL
-        ");
+        if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            DB::statement("
+                ALTER TABLE legalitas_usaha
+                MODIFY jenis ENUM('nib', 'hki_merek', 'halal', 'lainnya') NOT NULL
+            ");
+        }
     }
 
     public function down(): void
@@ -19,9 +21,11 @@ return new class extends Migration
             ->where('jenis', 'halal')
             ->update(['jenis' => 'lainnya']);
 
-        DB::statement("
-            ALTER TABLE legalitas_usaha
-            MODIFY jenis ENUM('nib', 'hki_merek', 'lainnya') NOT NULL
-        ");
+        if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            DB::statement("
+                ALTER TABLE legalitas_usaha
+                MODIFY jenis ENUM('nib', 'hki_merek', 'lainnya') NOT NULL
+            ");
+        }
     }
 };
