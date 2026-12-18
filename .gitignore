@@ -1,0 +1,33 @@
+*.log
+.DS_Store
+.env
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+/.codex
+/.cursor/
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+_ide_helper.php
+Homestead.json
+Homestead.yaml
+Thumbs.db
+
+# Database lokal tidak ikut dibagikan. Hasil build Tailwind/Vite di public/build
+# sengaja tersedia agar Laragon dapat membuka website tanpa menjalankan npm.
+/database/database.sqlite
+/storage/app/public/*
+!/storage/app/public/.gitkeep
+/storage/framework/views/*.php

@@ -1,0 +1,1599 @@
+// Rancangan database final Mrintis
+Project Mrintis {
+  database_type: "MySQL"
+}
+
+// [Akun & Sistem] Akun login semua pengguna.
+Table users {
+  id bigint [pk, increment]
+  name varchar [not null]
+  email varchar [not null]
+  email_verified_at datetime
+  password varchar [not null]
+  account_type varchar [not null]
+  phone varchar
+  status varchar [not null]
+  last_login_at datetime
+  remember_token varchar
+  created_at datetime
+  updated_at datetime
+  deleted_at datetime
+  indexes {
+    (email) [unique]
+  }
+}
+
+// [Akun & Sistem] Profil tambahan pengguna.
+Table user_profiles {
+  id bigint [pk, increment]
+  user_id bigint [not null]
+  avatar_media_id bigint
+  birth_date date
+  gender varchar
+  bio text
+  region_id bigint
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (user_id) [unique]
+  }
+}
+
+// [Akun & Sistem] Peran akses, misalnya admin dan moderator.
+Table roles {
+  id bigint [pk, increment]
+  name varchar [not null]
+  label varchar [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (name) [unique]
+  }
+}
+
+// [Akun & Sistem] Izin akses rinci.
+Table permissions {
+  id bigint [pk, increment]
+  name varchar [not null]
+  label varchar [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (name) [unique]
+  }
+}
+
+// [Akun & Sistem] Hubungan pengguna dengan peran.
+Table role_user {
+  id bigint [pk, increment]
+  user_id bigint [not null]
+  role_id bigint [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (user_id, role_id) [unique]
+  }
+}
+
+// [Akun & Sistem] Hubungan peran dengan izin.
+Table permission_role {
+  id bigint [pk, increment]
+  role_id bigint [not null]
+  permission_id bigint [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (role_id, permission_id) [unique]
+  }
+}
+
+// [Akun & Sistem] Wilayah bertingkat: provinsi, kabupaten/kota, kecamatan, desa.
+Table regions {
+  id bigint [pk, increment]
+  parent_id bigint
+  level varchar [not null]
+  code varchar [not null]
+  name varchar [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (code) [unique]
+    (parent_id, level)
+  }
+}
+
+// [Akun & Sistem] Alamat pengguna untuk pengiriman dan profil.
+Table user_addresses {
+  id bigint [pk, increment]
+  user_id bigint [not null]
+  label varchar [not null]
+  recipient_name varchar [not null]
+  phone varchar [not null]
+  region_id bigint
+  address text [not null]
+  postal_code varchar
+  latitude decimal(12,3)
+  longitude decimal(12,3)
+  is_default boolean [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (user_id, is_default)
+  }
+}
+
+// [Akun & Sistem] Metadata semua file; file fisik hanya disimpan di storage.
+Table media_files {
+  id bigint [pk, increment]
+  uploaded_by bigint
+  disk varchar [not null]
+  path varchar [not null]
+  original_name varchar [not null]
+  mime_type varchar [not null]
+  size_bytes bigint [not null]
+  width bigint
+  height bigint
+  alt_text varchar
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (disk, path) [unique]
+  }
+}
+
+// [Akun & Sistem] Kategori produk, jasa, bahan baku, keuangan, dan belajar.
+Table categories {
+  id bigint [pk, increment]
+  parent_id bigint
+  type varchar [not null]
+  name varchar [not null]
+  slug varchar [not null]
+  icon_media_id bigint
+  sort_order bigint [not null]
+  is_active boolean [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (type, slug) [unique]
+    (type, parent_id)
+  }
+}
+
+// [Akun & Sistem] Notifikasi di dalam aplikasi.
+Table notifications {
+  id bigint [pk, increment]
+  user_id bigint [not null]
+  type varchar [not null]
+  title varchar [not null]
+  body text [not null]
+  action_url varchar
+  read_at datetime
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (user_id, read_at)
+  }
+}
+
+// [Akun & Sistem] Jejak perubahan penting untuk keamanan dan pemeriksaan.
+Table audit_logs {
+  id bigint [pk, increment]
+  user_id bigint
+  action varchar [not null]
+  entity_type varchar [not null]
+  entity_id bigint
+  old_values json
+  new_values json
+  ip_address varchar
+  user_agent text
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (entity_type, entity_id)
+  }
+}
+
+// [Akun & Sistem] Pengaturan aplikasi yang dapat diubah admin.
+Table system_settings {
+  id bigint [pk, increment]
+  key varchar [not null]
+  value json
+  description text
+  is_public boolean [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (key) [unique]
+  }
+}
+
+// [Bisnis & Pemula] Data usaha pemula, usaha lama, dan distributor.
+Table businesses {
+  id bigint [pk, increment]
+  owner_user_id bigint [not null]
+  origin_type varchar [not null]
+  name varchar [not null]
+  slug varchar [not null]
+  category_id bigint
+  description text
+  logo_media_id bigint
+  phone varchar
+  email varchar
+  website varchar
+  status varchar [not null]
+  opened_at datetime
+  created_at datetime
+  updated_at datetime
+  deleted_at datetime
+  indexes {
+    (slug) [unique]
+    (owner_user_id, origin_type)
+  }
+}
+
+// [Bisnis & Pemula] Anggota tim dan haknya di dalam usaha.
+Table business_members {
+  id bigint [pk, increment]
+  business_id bigint [not null]
+  user_id bigint [not null]
+  role varchar [not null]
+  status varchar [not null]
+  joined_at datetime
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (business_id, user_id) [unique]
+  }
+}
+
+// [Bisnis & Pemula] Alamat usaha, gudang, atau titik layanan.
+Table business_addresses {
+  id bigint [pk, increment]
+  business_id bigint [not null]
+  label varchar [not null]
+  region_id bigint
+  address text [not null]
+  postal_code varchar
+  latitude decimal(12,3)
+  longitude decimal(12,3)
+  is_primary boolean [not null]
+  created_at datetime
+  updated_at datetime
+}
+
+// [Bisnis & Pemula] Hasil Cek Ide Usaha pengguna.
+Table idea_checks {
+  id bigint [pk, increment]
+  user_id bigint [not null]
+  business_id bigint
+  idea text [not null]
+  capital_range varchar [not null]
+  location varchar [not null]
+  skills text [not null]
+  score bigint [not null]
+  verdict varchar [not null]
+  risk_notes json [not null]
+  first_steps json [not null]
+  created_at datetime
+  updated_at datetime
+}
+
+// [Bisnis & Pemula] Template Rencana Usaha/Business Model Canvas.
+Table business_plan_templates {
+  id bigint [pk, increment]
+  name varchar [not null]
+  description text
+  category_id bigint
+  is_active boolean [not null]
+  created_at datetime
+  updated_at datetime
+}
+
+// [Bisnis & Pemula] Isi awal sembilan blok pada template BMC.
+Table business_plan_template_blocks {
+  id bigint [pk, increment]
+  template_id bigint [not null]
+  block_key varchar [not null]
+  title varchar [not null]
+  prompt text [not null]
+  example text
+  sort_order bigint [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (template_id, block_key) [unique]
+  }
+}
+
+// [Bisnis & Pemula] Rencana Usaha milik pengguna/usaha.
+Table business_plans {
+  id bigint [pk, increment]
+  user_id bigint [not null]
+  business_id bigint
+  template_id bigint
+  title varchar [not null]
+  status varchar [not null]
+  exported_media_id bigint
+  created_at datetime
+  updated_at datetime
+}
+
+// [Bisnis & Pemula] Jawaban setiap blok BMC.
+Table business_plan_blocks {
+  id bigint [pk, increment]
+  business_plan_id bigint [not null]
+  block_key varchar [not null]
+  title varchar [not null]
+  content text
+  sort_order bigint [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (business_plan_id, block_key) [unique]
+  }
+}
+
+// [Bisnis & Pemula] Referensi legalitas: NIB, HKI, PIRT, halal, dan lainnya.
+Table legal_requirements {
+  id bigint [pk, increment]
+  code varchar [not null]
+  name varchar [not null]
+  description text [not null]
+  official_url varchar
+  authority varchar [not null]
+  is_active boolean [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (code) [unique]
+  }
+}
+
+// [Bisnis & Pemula] Status pengajuan legalitas usaha.
+Table legal_applications {
+  id bigint [pk, increment]
+  business_id bigint [not null]
+  legal_requirement_id bigint [not null]
+  status varchar [not null]
+  application_number varchar
+  submitted_at datetime
+  issued_at datetime
+  expires_at datetime
+  notes text
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (business_id, status)
+  }
+}
+
+// [Bisnis & Pemula] Checklist langkah legalitas dan progresnya.
+Table legal_application_steps {
+  id bigint [pk, increment]
+  legal_application_id bigint [not null]
+  title varchar [not null]
+  description text
+  status varchar [not null]
+  completed_at datetime
+  sort_order bigint [not null]
+  created_at datetime
+  updated_at datetime
+}
+
+// [Bisnis & Pemula] Dokumen/bukti legalitas yang diunggah.
+Table legal_documents {
+  id bigint [pk, increment]
+  legal_application_id bigint [not null]
+  media_file_id bigint [not null]
+  document_type varchar [not null]
+  created_at datetime
+  updated_at datetime
+}
+
+// [Bisnis & Pemula] Perhitungan HPP, harga jual, laba, dan BEP.
+Table cost_calculations {
+  id bigint [pk, increment]
+  user_id bigint [not null]
+  business_id bigint
+  product_id bigint
+  name varchar [not null]
+  production_quantity decimal(12,3) [not null]
+  unit_name varchar [not null]
+  total_cost decimal(15,2) [not null]
+  cost_per_unit decimal(15,2) [not null]
+  margin_percent decimal(12,3) [not null]
+  suggested_price decimal(15,2) [not null]
+  fixed_cost decimal(15,2) [not null]
+  break_even_units decimal(12,3)
+  break_even_revenue decimal(15,2)
+  simulation json
+  created_at datetime
+  updated_at datetime
+}
+
+// [Bisnis & Pemula] Rincian bahan, tenaga, kemasan, dan biaya lain.
+Table cost_calculation_items {
+  id bigint [pk, increment]
+  cost_calculation_id bigint [not null]
+  raw_material_id bigint
+  cost_type varchar [not null]
+  name varchar [not null]
+  quantity decimal(12,3) [not null]
+  unit_name varchar [not null]
+  unit_price decimal(15,2) [not null]
+  subtotal decimal(15,2) [not null]
+  created_at datetime
+  updated_at datetime
+}
+
+// [Bisnis & Pemula] Aturan pajak berversi agar perhitungan lama tidak berubah.
+Table tax_rules {
+  id bigint [pk, increment]
+  code varchar [not null]
+  name varchar [not null]
+  taxpayer_type varchar [not null]
+  rate_percent decimal(12,3) [not null]
+  tax_free_turnover decimal(15,2) [not null]
+  max_turnover decimal(15,2) [not null]
+  effective_from date [not null]
+  effective_until date
+  source_url varchar
+  is_active boolean [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (code, effective_from) [unique]
+  }
+}
+
+// [Bisnis & Pemula] Simulasi pajak usaha.
+Table tax_calculations {
+  id bigint [pk, increment]
+  user_id bigint [not null]
+  business_id bigint
+  tax_rule_id bigint [not null]
+  tax_year bigint [not null]
+  annual_turnover decimal(15,2) [not null]
+  taxable_turnover decimal(15,2) [not null]
+  estimated_tax decimal(15,2) [not null]
+  status varchar [not null]
+  notes text
+  created_at datetime
+  updated_at datetime
+}
+
+// [Bisnis & Pemula] Daftar tugas Sistem Naik Kelas.
+Table graduation_tasks {
+  id bigint [pk, increment]
+  code varchar [not null]
+  title varchar [not null]
+  description text [not null]
+  sort_order bigint [not null]
+  is_required boolean [not null]
+  is_active boolean [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (code) [unique]
+  }
+}
+
+// [Bisnis & Pemula] Progres Naik Kelas setiap usaha.
+Table business_graduation_progress {
+  id bigint [pk, increment]
+  business_id bigint [not null]
+  graduation_task_id bigint [not null]
+  status varchar [not null]
+  completed_at datetime
+  evidence_media_id bigint
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (business_id, graduation_task_id) [unique]
+  }
+}
+
+// [Bahan Baku & Belajar] Profil distributor/supplier dari data usaha.
+Table supplier_profiles {
+  id bigint [pk, increment]
+  business_id bigint [not null]
+  service_area text
+  minimum_order decimal(15,2)
+  delivery_info text
+  is_verified boolean [not null]
+  rating_average decimal(12,3) [not null]
+  rating_count bigint [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (business_id) [unique]
+  }
+}
+
+// [Bahan Baku & Belajar] Katalog jenis bahan baku.
+Table raw_materials {
+  id bigint [pk, increment]
+  category_id bigint
+  name varchar [not null]
+  slug varchar [not null]
+  unit_name varchar [not null]
+  description text
+  is_active boolean [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (slug) [unique]
+  }
+}
+
+// [Bahan Baku & Belajar] Harga dan ketersediaan bahan dari supplier.
+Table supplier_raw_materials {
+  id bigint [pk, increment]
+  supplier_profile_id bigint [not null]
+  raw_material_id bigint [not null]
+  price decimal(15,2) [not null]
+  minimum_quantity decimal(12,3) [not null]
+  stock_quantity decimal(12,3)
+  unit_name varchar [not null]
+  is_available boolean [not null]
+  price_updated_at datetime
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (supplier_profile_id, raw_material_id) [unique]
+    (raw_material_id, price)
+  }
+}
+
+// [Bahan Baku & Belajar] Supplier yang disimpan usaha untuk dibandingkan.
+Table business_supplier_favorites {
+  id bigint [pk, increment]
+  business_id bigint [not null]
+  supplier_profile_id bigint [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (business_id, supplier_profile_id) [unique]
+  }
+}
+
+// [Bahan Baku & Belajar] Modul belajar singkat.
+Table learning_modules {
+  id bigint [pk, increment]
+  category_id bigint
+  title varchar [not null]
+  slug varchar [not null]
+  description text
+  cover_media_id bigint
+  level varchar [not null]
+  sort_order bigint [not null]
+  is_published boolean [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (slug) [unique]
+  }
+}
+
+// [Bahan Baku & Belajar] Pelajaran di dalam modul.
+Table learning_lessons {
+  id bigint [pk, increment]
+  learning_module_id bigint [not null]
+  title varchar [not null]
+  content_type varchar [not null]
+  content text
+  media_file_id bigint
+  duration_minutes bigint
+  sort_order bigint [not null]
+  is_published boolean [not null]
+  created_at datetime
+  updated_at datetime
+}
+
+// [Bahan Baku & Belajar] Progres belajar pengguna.
+Table user_lesson_progress {
+  id bigint [pk, increment]
+  user_id bigint [not null]
+  learning_lesson_id bigint [not null]
+  status varchar [not null]
+  progress_percent bigint [not null]
+  completed_at datetime
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (user_id, learning_lesson_id) [unique]
+  }
+}
+
+// [Bahan Baku & Belajar] Pertanyaan kuis modul.
+Table quiz_questions {
+  id bigint [pk, increment]
+  learning_module_id bigint [not null]
+  question text [not null]
+  explanation text
+  sort_order bigint [not null]
+  created_at datetime
+  updated_at datetime
+}
+
+// [Bahan Baku & Belajar] Pilihan jawaban kuis.
+Table quiz_options {
+  id bigint [pk, increment]
+  quiz_question_id bigint [not null]
+  option_text text [not null]
+  is_correct boolean [not null]
+  sort_order bigint [not null]
+  created_at datetime
+  updated_at datetime
+}
+
+// [Bahan Baku & Belajar] Percobaan kuis dan skor pengguna.
+Table quiz_attempts {
+  id bigint [pk, increment]
+  user_id bigint [not null]
+  learning_module_id bigint [not null]
+  score bigint [not null]
+  started_at datetime [not null]
+  finished_at datetime
+  created_at datetime
+  updated_at datetime
+}
+
+// [Bahan Baku & Belajar] Jawaban pengguna pada setiap pertanyaan.
+Table quiz_answers {
+  id bigint [pk, increment]
+  quiz_attempt_id bigint [not null]
+  quiz_question_id bigint [not null]
+  quiz_option_id bigint
+  is_correct boolean [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (quiz_attempt_id, quiz_question_id) [unique]
+  }
+}
+
+// [Marketplace & Pesanan] Etalase toko milik usaha.
+Table stores {
+  id bigint [pk, increment]
+  business_id bigint [not null]
+  name varchar [not null]
+  slug varchar [not null]
+  description text
+  logo_media_id bigint
+  banner_media_id bigint
+  status varchar [not null]
+  is_open boolean [not null]
+  rating_average decimal(12,3) [not null]
+  rating_count bigint [not null]
+  created_at datetime
+  updated_at datetime
+  deleted_at datetime
+  indexes {
+    (business_id) [unique]
+    (slug) [unique]
+  }
+}
+
+// [Marketplace & Pesanan] Produk barang atau jasa yang dijual.
+Table products {
+  id bigint [pk, increment]
+  store_id bigint [not null]
+  category_id bigint
+  type varchar [not null]
+  name varchar [not null]
+  slug varchar [not null]
+  description text
+  base_price decimal(15,2) [not null]
+  cost_price decimal(15,2)
+  unit_name varchar [not null]
+  is_preorder boolean [not null]
+  preorder_days bigint
+  status varchar [not null]
+  published_at datetime
+  created_at datetime
+  updated_at datetime
+  deleted_at datetime
+  indexes {
+    (store_id, slug) [unique]
+    (status, type)
+    (category_id, status)
+  }
+}
+
+// [Marketplace & Pesanan] Foto produk berurutan.
+Table product_images {
+  id bigint [pk, increment]
+  product_id bigint [not null]
+  media_file_id bigint [not null]
+  sort_order bigint [not null]
+  is_primary boolean [not null]
+  created_at datetime
+  updated_at datetime
+}
+
+// [Marketplace & Pesanan] Varian produk/jasa, misalnya ukuran atau paket.
+Table product_variants {
+  id bigint [pk, increment]
+  product_id bigint [not null]
+  sku varchar
+  name varchar [not null]
+  attributes json
+  price decimal(15,2) [not null]
+  cost_price decimal(15,2)
+  is_active boolean [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (sku) [unique]
+  }
+}
+
+// [Marketplace & Pesanan] Stok saat ini per produk/varian.
+Table inventory_items {
+  id bigint [pk, increment]
+  store_id bigint [not null]
+  product_id bigint [not null]
+  product_variant_id bigint
+  quantity decimal(12,3) [not null]
+  minimum_quantity decimal(12,3) [not null]
+  unit_name varchar [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (store_id, quantity)
+  }
+}
+
+// [Marketplace & Pesanan] Riwayat stok masuk, keluar, rusak, dan penyesuaian.
+Table stock_movements {
+  id bigint [pk, increment]
+  inventory_item_id bigint [not null]
+  movement_type varchar [not null]
+  quantity_change decimal(12,3) [not null]
+  quantity_after decimal(12,3) [not null]
+  reference_type varchar
+  reference_id bigint
+  notes text
+  created_by bigint
+  created_at datetime
+  updated_at datetime
+}
+
+// [Marketplace & Pesanan] Ulasan pembeli.
+Table product_reviews {
+  id bigint [pk, increment]
+  product_id bigint [not null]
+  order_item_id bigint [not null]
+  user_id bigint [not null]
+  rating bigint [not null]
+  comment text
+  status varchar [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (order_item_id) [unique]
+  }
+}
+
+// [Marketplace & Pesanan] Produk yang disimpan pengguna.
+Table wishlists {
+  id bigint [pk, increment]
+  user_id bigint [not null]
+  product_id bigint [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (user_id, product_id) [unique]
+  }
+}
+
+// [Marketplace & Pesanan] Keranjang aktif pengguna.
+Table carts {
+  id bigint [pk, increment]
+  user_id bigint [not null]
+  status varchar [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (user_id, status)
+  }
+}
+
+// [Marketplace & Pesanan] Isi keranjang.
+Table cart_items {
+  id bigint [pk, increment]
+  cart_id bigint [not null]
+  product_id bigint [not null]
+  product_variant_id bigint
+  quantity decimal(12,3) [not null]
+  unit_price_snapshot decimal(15,2) [not null]
+  notes text
+  created_at datetime
+  updated_at datetime
+}
+
+// [Marketplace & Pesanan] Kupon/promo diskon toko atau platform.
+Table coupons {
+  id bigint [pk, increment]
+  store_id bigint
+  code varchar [not null]
+  discount_type varchar [not null]
+  discount_value decimal(12,3) [not null]
+  minimum_spend decimal(15,2) [not null]
+  maximum_discount decimal(15,2)
+  usage_limit bigint
+  used_count bigint [not null]
+  starts_at datetime
+  ends_at datetime
+  is_active boolean [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (code) [unique]
+  }
+}
+
+// [Marketplace & Pesanan] Pesanan pembeli ke satu toko.
+Table orders {
+  id bigint [pk, increment]
+  order_number varchar [not null]
+  buyer_user_id bigint [not null]
+  store_id bigint [not null]
+  coupon_id bigint
+  status varchar [not null]
+  subtotal decimal(15,2) [not null]
+  discount_total decimal(15,2) [not null]
+  shipping_total decimal(15,2) [not null]
+  grand_total decimal(15,2) [not null]
+  shipping_address_snapshot json
+  buyer_notes text
+  placed_at datetime
+  completed_at datetime
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (order_number) [unique]
+    (buyer_user_id, status)
+    (store_id, status)
+  }
+}
+
+// [Marketplace & Pesanan] Rincian produk/jasa pada pesanan dengan harga snapshot.
+Table order_items {
+  id bigint [pk, increment]
+  order_id bigint [not null]
+  product_id bigint
+  product_variant_id bigint
+  product_name_snapshot varchar [not null]
+  variant_name_snapshot varchar
+  quantity decimal(12,3) [not null]
+  unit_price decimal(15,2) [not null]
+  cost_price decimal(15,2)
+  discount_total decimal(15,2) [not null]
+  line_total decimal(15,2) [not null]
+  created_at datetime
+  updated_at datetime
+}
+
+// [Marketplace & Pesanan] Pemakaian kupon pada pesanan.
+Table coupon_usages {
+  id bigint [pk, increment]
+  coupon_id bigint [not null]
+  order_id bigint [not null]
+  user_id bigint [not null]
+  discount_amount decimal(15,2) [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (order_id) [unique]
+  }
+}
+
+// [Marketplace & Pesanan] Riwayat perubahan status pesanan.
+Table order_status_histories {
+  id bigint [pk, increment]
+  order_id bigint [not null]
+  changed_by bigint
+  from_status varchar
+  to_status varchar [not null]
+  notes text
+  created_at datetime
+  updated_at datetime
+}
+
+// [Marketplace & Pesanan] Pembayaran pesanan, termasuk QRIS/payment gateway.
+Table payments {
+  id bigint [pk, increment]
+  order_id bigint [not null]
+  provider varchar [not null]
+  method varchar [not null]
+  status varchar [not null]
+  amount decimal(15,2) [not null]
+  provider_reference varchar
+  paid_at datetime
+  expired_at datetime
+  provider_payload json
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (provider, provider_reference)
+  }
+}
+
+// [Marketplace & Pesanan] Pengiriman barang dan nomor resi.
+Table shipments {
+  id bigint [pk, increment]
+  order_id bigint [not null]
+  courier_name varchar
+  service_name varchar
+  tracking_number varchar
+  status varchar [not null]
+  shipping_cost decimal(15,2) [not null]
+  shipped_at datetime
+  delivered_at datetime
+  created_at datetime
+  updated_at datetime
+}
+
+// [Marketplace & Pesanan] Jadwal dan hitung mundur pengerjaan jasa.
+Table service_bookings {
+  id bigint [pk, increment]
+  order_item_id bigint [not null]
+  scheduled_start_at datetime
+  scheduled_end_at datetime
+  started_at datetime
+  finished_at datetime
+  status varchar [not null]
+  notes text
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (order_item_id) [unique]
+  }
+}
+
+// [Marketplace & Pesanan] Retur/refund pesanan.
+Table returns {
+  id bigint [pk, increment]
+  order_id bigint [not null]
+  requested_by bigint [not null]
+  reason text [not null]
+  status varchar [not null]
+  refund_amount decimal(15,2)
+  resolved_at datetime
+  created_at datetime
+  updated_at datetime
+}
+
+// [Kasir & Keuangan] Pelanggan usaha untuk kasir dan CRM sederhana.
+Table customers {
+  id bigint [pk, increment]
+  business_id bigint [not null]
+  user_id bigint
+  name varchar [not null]
+  phone varchar
+  email varchar
+  address text
+  notes text
+  created_at datetime
+  updated_at datetime
+  deleted_at datetime
+  indexes {
+    (business_id, phone)
+  }
+}
+
+// [Kasir & Keuangan] Sesi/shift kasir dan modal awal-akhir.
+Table cashier_shifts {
+  id bigint [pk, increment]
+  business_id bigint [not null]
+  cashier_user_id bigint [not null]
+  opened_at datetime [not null]
+  closed_at datetime
+  opening_cash decimal(15,2) [not null]
+  expected_cash decimal(15,2)
+  closing_cash decimal(15,2)
+  status varchar [not null]
+  created_at datetime
+  updated_at datetime
+}
+
+// [Kasir & Keuangan] Transaksi kasir offline/online.
+Table pos_transactions {
+  id bigint [pk, increment]
+  business_id bigint [not null]
+  store_id bigint
+  cashier_shift_id bigint
+  customer_id bigint
+  order_id bigint
+  transaction_number varchar [not null]
+  status varchar [not null]
+  subtotal decimal(15,2) [not null]
+  discount_total decimal(15,2) [not null]
+  grand_total decimal(15,2) [not null]
+  paid_amount decimal(15,2) [not null]
+  change_amount decimal(15,2) [not null]
+  payment_method varchar [not null]
+  transacted_at datetime [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (transaction_number) [unique]
+    (business_id, transacted_at)
+  }
+}
+
+// [Kasir & Keuangan] Rincian barang/jasa pada transaksi kasir.
+Table pos_transaction_items {
+  id bigint [pk, increment]
+  pos_transaction_id bigint [not null]
+  product_id bigint
+  product_variant_id bigint
+  product_name_snapshot varchar [not null]
+  quantity decimal(12,3) [not null]
+  unit_price decimal(15,2) [not null]
+  cost_price decimal(15,2)
+  discount_total decimal(15,2) [not null]
+  line_total decimal(15,2) [not null]
+  created_at datetime
+  updated_at datetime
+}
+
+// [Kasir & Keuangan] Kategori pemasukan dan pengeluaran usaha.
+Table finance_categories {
+  id bigint [pk, increment]
+  business_id bigint
+  type varchar [not null]
+  name varchar [not null]
+  is_system boolean [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (business_id, type)
+  }
+}
+
+// [Kasir & Keuangan] Buku kas pemasukan, pengeluaran, dan laba usaha.
+Table finance_transactions {
+  id bigint [pk, increment]
+  business_id bigint [not null]
+  finance_category_id bigint
+  pos_transaction_id bigint
+  order_id bigint
+  type varchar [not null]
+  amount decimal(15,2) [not null]
+  description text
+  transaction_date date [not null]
+  proof_media_id bigint
+  created_by bigint
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (business_id, transaction_date)
+    (business_id, type)
+  }
+}
+
+// [Kasir & Keuangan] Utang, piutang, dan kasbon.
+Table debt_records {
+  id bigint [pk, increment]
+  business_id bigint [not null]
+  customer_id bigint
+  type varchar [not null]
+  counterparty_name varchar [not null]
+  principal_amount decimal(15,2) [not null]
+  paid_amount decimal(15,2) [not null]
+  due_date date
+  status varchar [not null]
+  notes text
+  created_at datetime
+  updated_at datetime
+}
+
+// [Kasir & Keuangan] Catatan CRM dan pengingat pelanggan.
+Table customer_interactions {
+  id bigint [pk, increment]
+  business_id bigint [not null]
+  customer_id bigint [not null]
+  channel varchar [not null]
+  message text [not null]
+  scheduled_at datetime
+  sent_at datetime
+  status varchar [not null]
+  created_at datetime
+  updated_at datetime
+}
+
+// [Kasir & Keuangan] Hasil prediksi permintaan produk.
+Table demand_forecasts {
+  id bigint [pk, increment]
+  store_id bigint [not null]
+  product_id bigint [not null]
+  forecast_date date [not null]
+  predicted_quantity decimal(12,3) [not null]
+  confidence_percent decimal(12,3)
+  model_version varchar [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (product_id, forecast_date, model_version) [unique]
+  }
+}
+
+// [Kasir & Keuangan] Skor kesiapan pembiayaan/KUR.
+Table financing_assessments {
+  id bigint [pk, increment]
+  business_id bigint [not null]
+  score bigint [not null]
+  grade varchar [not null]
+  input_snapshot json [not null]
+  recommendations json
+  assessed_at datetime [not null]
+  created_at datetime
+  updated_at datetime
+}
+
+// [Promo, AI & Analitik] Kampanye promosi usaha.
+Table promo_campaigns {
+  id bigint [pk, increment]
+  business_id bigint [not null]
+  name varchar [not null]
+  objective text
+  status varchar [not null]
+  starts_at datetime
+  ends_at datetime
+  created_at datetime
+  updated_at datetime
+}
+
+// [Promo, AI & Analitik] Caption, deskripsi, dan materi promo hasil edit/AI.
+Table promo_contents {
+  id bigint [pk, increment]
+  promo_campaign_id bigint
+  business_id bigint [not null]
+  product_id bigint
+  content_type varchar [not null]
+  title varchar
+  body text [not null]
+  media_file_id bigint
+  generated_by_ai boolean [not null]
+  status varchar [not null]
+  created_at datetime
+  updated_at datetime
+}
+
+// [Promo, AI & Analitik] Sesi chat asisten AI.
+Table ai_conversations {
+  id bigint [pk, increment]
+  user_id bigint [not null]
+  business_id bigint
+  purpose varchar [not null]
+  title varchar
+  status varchar [not null]
+  created_at datetime
+  updated_at datetime
+}
+
+// [Promo, AI & Analitik] Pesan pengguna dan jawaban AI.
+Table ai_messages {
+  id bigint [pk, increment]
+  ai_conversation_id bigint [not null]
+  role varchar [not null]
+  content text [not null]
+  model_name varchar
+  input_tokens bigint
+  output_tokens bigint
+  created_at datetime
+  updated_at datetime
+}
+
+// [Promo, AI & Analitik] Iklan produk di dalam Mrintis.
+Table ad_campaigns {
+  id bigint [pk, increment]
+  business_id bigint [not null]
+  product_id bigint
+  name varchar [not null]
+  budget_total decimal(15,2) [not null]
+  budget_spent decimal(15,2) [not null]
+  starts_at datetime [not null]
+  ends_at datetime [not null]
+  status varchar [not null]
+  created_at datetime
+  updated_at datetime
+}
+
+// [Promo, AI & Analitik] Materi iklan.
+Table ad_creatives {
+  id bigint [pk, increment]
+  ad_campaign_id bigint [not null]
+  headline varchar [not null]
+  body text
+  media_file_id bigint
+  target_url varchar
+  status varchar [not null]
+  created_at datetime
+  updated_at datetime
+}
+
+// [Promo, AI & Analitik] Statistik iklan harian.
+Table ad_daily_stats {
+  id bigint [pk, increment]
+  ad_campaign_id bigint [not null]
+  stat_date date [not null]
+  impressions bigint [not null]
+  clicks bigint [not null]
+  orders_count bigint [not null]
+  spend decimal(15,2) [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (ad_campaign_id, stat_date) [unique]
+  }
+}
+
+// [Promo, AI & Analitik] Kejadian untuk analitik produk dan toko.
+Table analytics_events {
+  id bigint [pk, increment]
+  user_id bigint
+  store_id bigint
+  product_id bigint
+  event_name varchar [not null]
+  metadata json
+  occurred_at datetime [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (event_name, occurred_at)
+    (store_id, occurred_at)
+  }
+}
+
+// [Promo, AI & Analitik] Ringkasan performa toko harian.
+Table store_daily_stats {
+  id bigint [pk, increment]
+  store_id bigint [not null]
+  stat_date date [not null]
+  views bigint [not null]
+  orders_count bigint [not null]
+  revenue decimal(15,2) [not null]
+  profit decimal(15,2) [not null]
+  repeat_customers bigint [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (store_id, stat_date) [unique]
+  }
+}
+
+// [Promo, AI & Analitik] Ringkasan performa produk harian.
+Table product_daily_stats {
+  id bigint [pk, increment]
+  product_id bigint [not null]
+  stat_date date [not null]
+  views bigint [not null]
+  cart_adds bigint [not null]
+  units_sold decimal(12,3) [not null]
+  revenue decimal(15,2) [not null]
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (product_id, stat_date) [unique]
+  }
+}
+
+// [Komunikasi & Dukungan] Percakapan pembeli, toko, supplier, atau dukungan.
+Table conversations {
+  id bigint [pk, increment]
+  type varchar [not null]
+  store_id bigint
+  order_id bigint
+  subject varchar
+  status varchar [not null]
+  last_message_at datetime
+  created_at datetime
+  updated_at datetime
+}
+
+// [Komunikasi & Dukungan] Peserta percakapan.
+Table conversation_participants {
+  id bigint [pk, increment]
+  conversation_id bigint [not null]
+  user_id bigint [not null]
+  last_read_at datetime
+  created_at datetime
+  updated_at datetime
+  indexes {
+    (conversation_id, user_id) [unique]
+  }
+}
+
+// [Komunikasi & Dukungan] Isi pesan percakapan.
+Table messages {
+  id bigint [pk, increment]
+  conversation_id bigint [not null]
+  sender_user_id bigint [not null]
+  body text
+  media_file_id bigint
+  sent_at datetime [not null]
+  created_at datetime
+  updated_at datetime
+}
+
+// [Komunikasi & Dukungan] Tiket bantuan pengguna.
+Table support_tickets {
+  id bigint [pk, increment]
+  user_id bigint [not null]
+  assigned_admin_id bigint
+  category varchar [not null]
+  subject varchar [not null]
+  status varchar [not null]
+  priority varchar [not null]
+  resolved_at datetime
+  created_at datetime
+  updated_at datetime
+}
+
+// [Komunikasi & Dukungan] Balasan pada tiket bantuan.
+Table support_messages {
+  id bigint [pk, increment]
+  support_ticket_id bigint [not null]
+  sender_user_id bigint [not null]
+  body text [not null]
+  media_file_id bigint
+  created_at datetime
+  updated_at datetime
+}
+
+// [Komunikasi & Dukungan] Laporan produk, toko, ulasan, atau pesan bermasalah.
+Table content_reports {
+  id bigint [pk, increment]
+  reporter_user_id bigint [not null]
+  entity_type varchar [not null]
+  entity_id bigint [not null]
+  reason varchar [not null]
+  description text
+  status varchar [not null]
+  handled_by bigint
+  handled_at datetime
+  created_at datetime
+  updated_at datetime
+}
+
+// [Internal Laravel] Catatan migration yang sudah dijalankan.
+Table migrations {
+  id int [pk, increment]
+  migration varchar [not null]
+  batch bigint [not null]
+}
+
+// [Internal Laravel] Token reset kata sandi.
+Table password_reset_tokens {
+  email varchar [pk, not null]
+  token varchar [not null]
+  created_at datetime
+}
+
+// [Internal Laravel] Sesi login pengguna.
+Table sessions {
+  id varchar [pk, not null]
+  user_id bigint
+  ip_address varchar
+  user_agent text
+  payload text [not null]
+  last_activity bigint [not null]
+}
+
+// [Internal Laravel] Cache aplikasi.
+Table cache {
+  key varchar [pk, not null]
+  value text [not null]
+  expiration bigint [not null]
+}
+
+// [Internal Laravel] Kunci cache.
+Table cache_locks {
+  key varchar [pk, not null]
+  owner varchar [not null]
+  expiration bigint [not null]
+}
+
+// [Internal Laravel] Antrean pekerjaan latar belakang.
+Table jobs {
+  id bigint [pk, increment]
+  queue varchar [not null]
+  payload text [not null]
+  attempts bigint [not null]
+  reserved_at bigint
+  available_at bigint [not null]
+  created_at bigint [not null]
+}
+
+// [Internal Laravel] Kelompok pekerjaan latar belakang.
+Table job_batches {
+  id varchar [pk, not null]
+  name varchar [not null]
+  total_jobs bigint [not null]
+  pending_jobs bigint [not null]
+  failed_jobs bigint [not null]
+  failed_job_ids text [not null]
+  options text
+  cancelled_at bigint
+  created_at bigint [not null]
+  finished_at bigint
+}
+
+// [Internal Laravel] Pekerjaan latar belakang yang gagal.
+Table failed_jobs {
+  id bigint [pk, increment]
+  uuid varchar [not null]
+  connection varchar [not null]
+  queue varchar [not null]
+  payload text [not null]
+  exception text [not null]
+  failed_at datetime [not null]
+}
+
+Ref: user_profiles.user_id > users.id [delete: cascade]
+Ref: user_profiles.avatar_media_id > media_files.id [delete: set null]
+Ref: user_profiles.region_id > regions.id [delete: set null]
+Ref: role_user.user_id > users.id [delete: cascade]
+Ref: role_user.role_id > roles.id [delete: cascade]
+Ref: permission_role.role_id > roles.id [delete: cascade]
+Ref: permission_role.permission_id > permissions.id [delete: cascade]
+Ref: regions.parent_id > regions.id [delete: set null]
+Ref: user_addresses.user_id > users.id [delete: cascade]
+Ref: user_addresses.region_id > regions.id [delete: set null]
+Ref: media_files.uploaded_by > users.id [delete: set null]
+Ref: categories.parent_id > categories.id [delete: set null]
+Ref: categories.icon_media_id > media_files.id [delete: set null]
+Ref: notifications.user_id > users.id [delete: cascade]
+Ref: audit_logs.user_id > users.id [delete: set null]
+Ref: businesses.owner_user_id > users.id [delete: restrict]
+Ref: businesses.category_id > categories.id [delete: set null]
+Ref: businesses.logo_media_id > media_files.id [delete: set null]
+Ref: business_members.business_id > businesses.id [delete: cascade]
+Ref: business_members.user_id > users.id [delete: cascade]
+Ref: business_addresses.business_id > businesses.id [delete: cascade]
+Ref: business_addresses.region_id > regions.id [delete: set null]
+Ref: idea_checks.user_id > users.id [delete: cascade]
+Ref: idea_checks.business_id > businesses.id [delete: set null]
+Ref: business_plan_templates.category_id > categories.id [delete: set null]
+Ref: business_plan_template_blocks.template_id > business_plan_templates.id [delete: cascade]
+Ref: business_plans.user_id > users.id [delete: cascade]
+Ref: business_plans.business_id > businesses.id [delete: set null]
+Ref: business_plans.template_id > business_plan_templates.id [delete: set null]
+Ref: business_plans.exported_media_id > media_files.id [delete: set null]
+Ref: business_plan_blocks.business_plan_id > business_plans.id [delete: cascade]
+Ref: legal_applications.business_id > businesses.id [delete: cascade]
+Ref: legal_applications.legal_requirement_id > legal_requirements.id [delete: restrict]
+Ref: legal_application_steps.legal_application_id > legal_applications.id [delete: cascade]
+Ref: legal_documents.legal_application_id > legal_applications.id [delete: cascade]
+Ref: legal_documents.media_file_id > media_files.id [delete: restrict]
+Ref: cost_calculations.user_id > users.id [delete: cascade]
+Ref: cost_calculations.business_id > businesses.id [delete: set null]
+Ref: cost_calculations.product_id > products.id [delete: set null]
+Ref: cost_calculation_items.cost_calculation_id > cost_calculations.id [delete: cascade]
+Ref: cost_calculation_items.raw_material_id > raw_materials.id [delete: set null]
+Ref: tax_calculations.user_id > users.id [delete: cascade]
+Ref: tax_calculations.business_id > businesses.id [delete: set null]
+Ref: tax_calculations.tax_rule_id > tax_rules.id [delete: restrict]
+Ref: business_graduation_progress.business_id > businesses.id [delete: cascade]
+Ref: business_graduation_progress.graduation_task_id > graduation_tasks.id [delete: cascade]
+Ref: business_graduation_progress.evidence_media_id > media_files.id [delete: set null]
+Ref: supplier_profiles.business_id > businesses.id [delete: cascade]
+Ref: raw_materials.category_id > categories.id [delete: set null]
+Ref: supplier_raw_materials.supplier_profile_id > supplier_profiles.id [delete: cascade]
+Ref: supplier_raw_materials.raw_material_id > raw_materials.id [delete: cascade]
+Ref: business_supplier_favorites.business_id > businesses.id [delete: cascade]
+Ref: business_supplier_favorites.supplier_profile_id > supplier_profiles.id [delete: cascade]
+Ref: learning_modules.category_id > categories.id [delete: set null]
+Ref: learning_modules.cover_media_id > media_files.id [delete: set null]
+Ref: learning_lessons.learning_module_id > learning_modules.id [delete: cascade]
+Ref: learning_lessons.media_file_id > media_files.id [delete: set null]
+Ref: user_lesson_progress.user_id > users.id [delete: cascade]
+Ref: user_lesson_progress.learning_lesson_id > learning_lessons.id [delete: cascade]
+Ref: quiz_questions.learning_module_id > learning_modules.id [delete: cascade]
+Ref: quiz_options.quiz_question_id > quiz_questions.id [delete: cascade]
+Ref: quiz_attempts.user_id > users.id [delete: cascade]
+Ref: quiz_attempts.learning_module_id > learning_modules.id [delete: cascade]
+Ref: quiz_answers.quiz_attempt_id > quiz_attempts.id [delete: cascade]
+Ref: quiz_answers.quiz_question_id > quiz_questions.id [delete: cascade]
+Ref: quiz_answers.quiz_option_id > quiz_options.id [delete: set null]
+Ref: stores.business_id > businesses.id [delete: cascade]
+Ref: stores.logo_media_id > media_files.id [delete: set null]
+Ref: stores.banner_media_id > media_files.id [delete: set null]
+Ref: products.store_id > stores.id [delete: cascade]
+Ref: products.category_id > categories.id [delete: set null]
+Ref: product_images.product_id > products.id [delete: cascade]
+Ref: product_images.media_file_id > media_files.id [delete: restrict]
+Ref: product_variants.product_id > products.id [delete: cascade]
+Ref: inventory_items.store_id > stores.id [delete: cascade]
+Ref: inventory_items.product_id > products.id [delete: cascade]
+Ref: inventory_items.product_variant_id > product_variants.id [delete: cascade]
+Ref: stock_movements.inventory_item_id > inventory_items.id [delete: cascade]
+Ref: stock_movements.created_by > users.id [delete: set null]
+Ref: product_reviews.product_id > products.id [delete: cascade]
+Ref: product_reviews.order_item_id > order_items.id [delete: restrict]
+Ref: product_reviews.user_id > users.id [delete: cascade]
+Ref: wishlists.user_id > users.id [delete: cascade]
+Ref: wishlists.product_id > products.id [delete: cascade]
+Ref: carts.user_id > users.id [delete: cascade]
+Ref: cart_items.cart_id > carts.id [delete: cascade]
+Ref: cart_items.product_id > products.id [delete: cascade]
+Ref: cart_items.product_variant_id > product_variants.id [delete: set null]
+Ref: coupons.store_id > stores.id [delete: cascade]
+Ref: orders.buyer_user_id > users.id [delete: restrict]
+Ref: orders.store_id > stores.id [delete: restrict]
+Ref: orders.coupon_id > coupons.id [delete: set null]
+Ref: order_items.order_id > orders.id [delete: cascade]
+Ref: order_items.product_id > products.id [delete: set null]
+Ref: order_items.product_variant_id > product_variants.id [delete: set null]
+Ref: coupon_usages.coupon_id > coupons.id [delete: restrict]
+Ref: coupon_usages.order_id > orders.id [delete: cascade]
+Ref: coupon_usages.user_id > users.id [delete: restrict]
+Ref: order_status_histories.order_id > orders.id [delete: cascade]
+Ref: order_status_histories.changed_by > users.id [delete: set null]
+Ref: payments.order_id > orders.id [delete: cascade]
+Ref: shipments.order_id > orders.id [delete: cascade]
+Ref: service_bookings.order_item_id > order_items.id [delete: cascade]
+Ref: returns.order_id > orders.id [delete: cascade]
+Ref: returns.requested_by > users.id [delete: restrict]
+Ref: customers.business_id > businesses.id [delete: cascade]
+Ref: customers.user_id > users.id [delete: set null]
+Ref: cashier_shifts.business_id > businesses.id [delete: cascade]
+Ref: cashier_shifts.cashier_user_id > users.id [delete: restrict]
+Ref: pos_transactions.business_id > businesses.id [delete: cascade]
+Ref: pos_transactions.store_id > stores.id [delete: set null]
+Ref: pos_transactions.cashier_shift_id > cashier_shifts.id [delete: set null]
+Ref: pos_transactions.customer_id > customers.id [delete: set null]
+Ref: pos_transactions.order_id > orders.id [delete: set null]
+Ref: pos_transaction_items.pos_transaction_id > pos_transactions.id [delete: cascade]
+Ref: pos_transaction_items.product_id > products.id [delete: set null]
+Ref: pos_transaction_items.product_variant_id > product_variants.id [delete: set null]
+Ref: finance_categories.business_id > businesses.id [delete: cascade]
+Ref: finance_transactions.business_id > businesses.id [delete: cascade]
+Ref: finance_transactions.finance_category_id > finance_categories.id [delete: set null]
+Ref: finance_transactions.pos_transaction_id > pos_transactions.id [delete: set null]
+Ref: finance_transactions.order_id > orders.id [delete: set null]
+Ref: finance_transactions.proof_media_id > media_files.id [delete: set null]
+Ref: finance_transactions.created_by > users.id [delete: set null]
+Ref: debt_records.business_id > businesses.id [delete: cascade]
+Ref: debt_records.customer_id > customers.id [delete: set null]
+Ref: customer_interactions.business_id > businesses.id [delete: cascade]
+Ref: customer_interactions.customer_id > customers.id [delete: cascade]
+Ref: demand_forecasts.store_id > stores.id [delete: cascade]
+Ref: demand_forecasts.product_id > products.id [delete: cascade]
+Ref: financing_assessments.business_id > businesses.id [delete: cascade]
+Ref: promo_campaigns.business_id > businesses.id [delete: cascade]
+Ref: promo_contents.promo_campaign_id > promo_campaigns.id [delete: set null]
+Ref: promo_contents.business_id > businesses.id [delete: cascade]
+Ref: promo_contents.product_id > products.id [delete: set null]
+Ref: promo_contents.media_file_id > media_files.id [delete: set null]
+Ref: ai_conversations.user_id > users.id [delete: cascade]
+Ref: ai_conversations.business_id > businesses.id [delete: set null]
+Ref: ai_messages.ai_conversation_id > ai_conversations.id [delete: cascade]
+Ref: ad_campaigns.business_id > businesses.id [delete: cascade]
+Ref: ad_campaigns.product_id > products.id [delete: set null]
+Ref: ad_creatives.ad_campaign_id > ad_campaigns.id [delete: cascade]
+Ref: ad_creatives.media_file_id > media_files.id [delete: set null]
+Ref: ad_daily_stats.ad_campaign_id > ad_campaigns.id [delete: cascade]
+Ref: analytics_events.user_id > users.id [delete: set null]
+Ref: analytics_events.store_id > stores.id [delete: set null]
+Ref: analytics_events.product_id > products.id [delete: set null]
+Ref: store_daily_stats.store_id > stores.id [delete: cascade]
+Ref: product_daily_stats.product_id > products.id [delete: cascade]
+Ref: conversations.store_id > stores.id [delete: set null]
+Ref: conversations.order_id > orders.id [delete: set null]
+Ref: conversation_participants.conversation_id > conversations.id [delete: cascade]
+Ref: conversation_participants.user_id > users.id [delete: cascade]
+Ref: messages.conversation_id > conversations.id [delete: cascade]
+Ref: messages.sender_user_id > users.id [delete: restrict]
+Ref: messages.media_file_id > media_files.id [delete: set null]
+Ref: support_tickets.user_id > users.id [delete: cascade]
+Ref: support_tickets.assigned_admin_id > users.id [delete: set null]
+Ref: support_messages.support_ticket_id > support_tickets.id [delete: cascade]
+Ref: support_messages.sender_user_id > users.id [delete: restrict]
+Ref: support_messages.media_file_id > media_files.id [delete: set null]
+Ref: content_reports.reporter_user_id > users.id [delete: restrict]
+Ref: content_reports.handled_by > users.id [delete: set null]
