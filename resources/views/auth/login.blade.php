@@ -115,7 +115,10 @@
                                    type="checkbox" name="remember" value="1">
                             Ingat saya
                         </label>
-                        <span class="text-sm font-semibold text-[#0068d8]">Forgot Password?</span>
+                        <a href="{{ route('password.request') }}"
+   class="text-sm font-bold text-[#0068d8] hover:underline">
+    Forgot Password?
+</a>
                     </div>
 
                     <button type="submit"
