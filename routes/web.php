@@ -14,6 +14,8 @@ use App\Http\Controllers\BisnisController;
 use App\Http\Controllers\ProdukStokController;
 use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\FavoritController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\PesananController;
 
 /*
 |--------------------------------------------------------------------------
@@ -161,6 +163,21 @@ Route::delete('/keranjang/detail/{detail}', [KeranjangController::class, 'destro
 
 Route::post('/favorit/produk/{produk}', [FavoritController::class, 'toggle'])
     ->name('favorit.toggle');
+
+    Route::get('/checkout', [CheckoutController::class, 'index'])
+    ->name('checkout.index');
+
+Route::post('/checkout', [CheckoutController::class, 'store'])
+    ->name('checkout.store');
+
+Route::get('/checkout/berhasil', [CheckoutController::class, 'berhasil'])
+    ->name('checkout.berhasil');
+
+    Route::get('/pesanan', [PesananController::class, 'index'])
+    ->name('pesanan.index');
+
+Route::get('/pesanan/{pesanan}', [PesananController::class, 'show'])
+    ->name('pesanan.show');
 
     
 

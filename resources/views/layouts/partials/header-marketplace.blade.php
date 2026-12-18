@@ -56,6 +56,33 @@
         </span>
     @endif
 </a>
+
+@php
+    $jumlahPesananAktif = auth()->check()
+        ? \App\Models\Pesanan::query()
+            ->where('id_pembeli', auth()->id())
+            ->whereIn('status', ['menunggu_pembayaran', 'diproses', 'dikirim'])
+            ->count()
+        : 0;
+@endphp
+
+<a href="{{ route('pesanan.index') }}"
+   class="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-blue-100 bg-white text-slate-700 transition hover:border-blue-200 hover:text-[#0068d8]"
+   aria-label="Pesanan Saya"
+   title="Pesanan Saya">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+         stroke-width="1.8" stroke="currentColor"
+         class="h-6 w-6 shrink-0" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 12h3.75M9 8.25h6.75M5.25 3h13.5v18l-2.25-1.5L14.25 21l-2.25-1.5L9.75 21l-2.25-1.5L5.25 21V3Z" />
+    </svg>
+
+    @if ($jumlahPesananAktif > 0)
+        <span class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-extrabold leading-none text-white ring-2 ring-white">
+            {{ $jumlahPesananAktif > 99 ? '99+' : $jumlahPesananAktif }}
+        </span>
+    @endif
+</a>
         @else
             <a href="{{ route('login') }}"
                class="relative flex h-11 w-11 items-center justify-center rounded-full bg-white text-slate-700 ring-1 ring-blue-100 transition hover:bg-blue-50"
@@ -88,6 +115,7 @@
                     <a href="{{ route('profile') }}" class="block px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-blue-50 hover:text-[#0068d8]">
                         Profil
                     </a>
+                    
                     <a href="{{ route('dashboard') }}" class="block px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-blue-50 hover:text-[#0068d8]">
                         Kembali ke Dashboard
                     </a>
